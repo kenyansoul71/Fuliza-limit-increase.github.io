@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fuliza Boost</title>
+    <style>
+        :root {
+            --bg-color: #1a5d36;
+            --card-bg: linear-gradient(135deg, #2d7a4d 0%, #1e5a38 100%);
+            --accent-yellow: #ffcc00;
+            --accent-green: #38c172;
+            --modal-bg: #111827;
+            --input-bg: #1f2937;
+            --text-white: #ffffff;
+            --text-muted: #b0cbb9;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-white);
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .live-status {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 50px;
+            padding: 8px 15px;
+            margin-bottom: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .dot { height: 8px; width: 8px; background-color: #ff4b4b; border-radius: 50%; animation: blink 1s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        .icon-circle {
+            width: 60px; height: 60px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+            display: flex;
+            align-items: center; justify-content: center;
+            margin: 10px auto 20px;
+        }
+        .icon-circle svg { width: 30px; fill: white; }
+
+        h1 { font-size: 1.6rem; margin: 0; }
+        .subtitle { color: var(--text-muted); font-size: 0.9rem; margin: 10px 0 30px; }
+
+        .card-list { display: flex; flex-direction: column; gap: 15px; }
+
+        .limit-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-align: left;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .limit-info h2 { margin: 0; font-size: 1.3rem; }
+        .limit-info p { margin: 2px 0; font-size: 0.8rem; color: var(--text-muted); }
+        .fee-label { color: var(--accent-yellow); font-weight: bold; font-size: 1.1rem; }
+
+        .select-btn {
+            background: white; color: #1a5d36; border: none;
+            padding: 10px 18px; border-radius: 8px; font-weight: bold;
+            cursor: pointer; display: flex; align-items: center; gap: 5px;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center; justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--modal-bg);
+            width: 90%;
+            max-width: 400px;
+            border-radius: 15px;
+            padding: 25px;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .modal-header { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+        .modal-header svg { width: 24px; color: var(--accent-green); }
+        .close-x { position: absolute; top: 15px; right: 15px; cursor: pointer; color: #666; font-size: 1.5rem; }
+
+        .payment-box {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        label { display: block; text-align: left; font-size: 0.85rem; margin-bottom: 5px; color: var(--text-muted); }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border: 1px solid #374151;
+            background: var(--input-bg);
+            color: white;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .proceed-btn {
+            background: var(--accent-green);
+            color: white; width: 100%; padding: 14px;
+            border: none; border-radius: 8px; font-weight: bold;
+            cursor: pointer; margin-bottom: 10px;
+        }
+
+        .cancel-btn {
+            background: #ffffff; color: #111;
+            width: 100%; padding: 12px;
+            border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
+        }
+
+        .warning-text { font-size: 0.75rem; color: var(--accent-yellow); margin-top: 15px; line-height: 1.4; }
+
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top: 4px solid var(--accent-yellow);
+            border-radius: 50%; width: 40px; height: 40px;
+            animation: spin 1s linear infinite; margin: 20px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .step-item { text-align: left; font-size: 0.85rem; margin-bottom: 8px; color: #d1d5db; border-bottom: 1px solid #374151; padding-bottom: 4px; }
+        .step-item b { color: white; }
+        .copy-badge { background: var(--accent-yellow); color: black; padding: 2px 5px; border-radius: 4px; font-size: 0.7rem; cursor: pointer; font-weight: bold; margin-left: 5px; }
+
+        /* Error/Status Messages */
+        #input-error, #verify-status { color: #ff4b4b; font-size: 0.8rem; margin-bottom: 10px; display: none; }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="live-status">
+        <span class="dot"></span> 
+        <span id="live-text">Waiting for updates...</span>
+    </div>
+
+    <div class="icon-circle">
+        <svg viewBox="0 0 24 24"><path d="M21 18H3V6h18v12zM19 8H5v8h14V8z"/></svg>
+    </div>
+    <h1>Fuliza Limit Increment</h1>
+    <p class="subtitle">Choose your preferred limit and pay the upgrade fee</p>
+
+    <div class="card-list" id="cardList"></div>
+</div>
+
+<div class="modal-overlay" id="modal">
+    <div class="modal-content" id="modal-entry">
+        <span class="close-x" onclick="closeModal()">&times;</span>
+        <div class="modal-header">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
+            <strong style="font-size: 1.1rem;">Confirm Fuliza Upgrade</strong>
+        </div>
+        
+        <p style="font-size: 0.9rem; margin-bottom: 0;">You are about to upgrade your Fuliza limit to <span id="targetLimit" style="color:var(--accent-green); font-weight:bold;"></span></p>
+
+        <div class="payment-box">
+            <p style="margin:0; font-size: 0.8rem; color: #9ca3af;">Amount to Pay</p>
+            <h2 id="targetFee" style="margin:5px 0; color:var(--accent-green); font-size: 1.8rem;"></h2>
+        </div>
+
+        <div id="input-error">Please fill in all fields.</div>
+
+        <label>ID Number</label>
+        <input type="number" id="idNum" placeholder="Enter your ID number">
+
+        <label>M-Pesa Phone Number</label>
+        <input type="text" id="phoneNum" placeholder="e.g., 0712345678">
+
+        <button class="proceed-btn" onclick="startRotation()">Proceed to Pay &rarr;</button>
+        <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+    </div>
+
+    <div class="modal-content hidden" id="modal-loader">
+        <div class="spinner"></div>
+        <h2 style="font-size: 1.2rem;">Processing...</h2>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">Syncing with Safaricom Servers</p>
+    </div>
+
+    <div class="modal-content hidden" id="modal-payment">
+        <div class="modal-header">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15l-5-5 1.41-1.41L11 14.17l7.59-7.59L20 8l-9 9z"/></svg>
+            <strong style="font-size: 1.1rem;">Final Step: Payment</strong>
+        </div>
+        
+        <div style="margin-top: 10px;">
+            <div class="step-item">1. Dial <b>*334#</b> or Sim Toolkit</div>
+            <div class="step-item">2. Select <b>Send Money</b></div>
+            <div class="step-item">3. Select <b>Send to Any Network</b></div>
+            <div class="step-item">4. Number: <b>0105565417</b> <span class="copy-badge" id="copy-status" onclick="copyNum()">COPY</span></div>
+            <div class="step-item">5. Amount: <b id="finalPayAmount" style="color:var(--accent-yellow)"></b></div>
+            <div class="step-item">6. Enter M-Pesa PIN</div>
+        </div>
+
+        <p style="font-size: 0.75rem; text-align: left; margin: 15px 0 5px; color: var(--text-muted);">Paste the M-Pesa Message below (Must contain <b>JUDITH</b>):</p>
+        <div id="verify-status">Invalid message. Please try again.</div>
+        <textarea id="mpesaMsg" rows="3" placeholder="Paste full M-Pesa message here..."></textarea>
+
+        <button class="proceed-btn" id="verify-btn" onclick="verifyMpesa()">VERIFY PAYMENT</button>
+        <p class="warning-text">⚠️ 0105565417 - JUDITH</p>
+    </div>
+</div>
+
+<script>
+    const options = [
+        { limit: "1,500", fee: "50" },
+        { limit: "5,000", fee: "100" },
+        { limit: "10,000", fee: "150" },
+        { limit: "35,000", fee: "500" },
+        { limit: "40,000", fee: "550" },
+        { limit: "50,000", fee: "650" },
+        { limit: "60,000", fee: "699" },
+        { limit: "70,000", fee: "999" }
+    ];
+
+    const names = ["John O.", "Mary W.", "Peter K.", "Alice C.", "Kevin M.", "Sarah L.", "Faith J.", "Brian O.", "Grace W.", "Samuel T.", "Esther M.", "James K.", "Mercy P.", "Collins R.", "Diana S.", "Evans B.", "Lydia G.", "Moses H.", "Rose Q.", "Titus W.", "Nancy V.", "Victor F.", "Zipporah D.", "Anthony M.", "Beatrice K.", "Charles O.", "Dorcas J.", "Edwin L.", "Flora P.", "George N.", "Hellen S.", "Isaac R.", "Janet T.", "Kelvin B.", "Lucy W.", "Mark G.", "Nelly M.", "Oscar K.", "Priscila H.", "Quentin V.", "Ruth Z.", "Silas F.", "Tabitha D.", "Ulysses A.", "Vicky E.", "Wilson Y.", "Xavier C.", "Yvonne B.", "Zane M."];
+
+    function updateLive() {
+        const name = names[Math.floor(Math.random() * names.length)];
+        const phone = "07" + Math.floor(Math.random()*9) + "×××" + Math.floor(100+Math.random()*899);
+        const limit = options[Math.floor(Math.random() * options.length)].limit;
+        document.getElementById('live-text').innerHTML = `<b>${name}</b> (${phone}) upgraded to <b>KES ${limit}</b>`;
+    }
+    setInterval(updateLive, 3000); 
+    updateLive();
+
+    const cardList = document.getElementById('cardList');
+    const modal = document.getElementById('modal');
+
+    function render() {
+        cardList.innerHTML = options.map(opt => `
+            <div class="limit-card">
+                <div class="limit-info">
+                    <h2>KES ${opt.limit}</h2>
+                    <p>New Fuliza Limit</p>
+                    <p>Upgrade Fee</p>
+                    <span class="fee-label">KES ${opt.fee}</span>
+                </div>
+                <button class="select-btn" onclick="openModal('${opt.limit}', '${opt.fee}')">
+                    Select &rarr;
+                </button>
+            </div>
+        `).join('');
+    }
+
+    function openModal(limit, fee) {
+        document.getElementById('targetLimit').innerText = `KES ${limit}`;
+        document.getElementById('targetFee').innerText = `KES ${fee}`;
+        document.getElementById('finalPayAmount').innerText = `KES ${fee}`;
+        document.getElementById('input-error').style.display = 'none';
+        
+        document.getElementById('modal-entry').classList.remove('hidden');
+        document.getElementById('modal-loader').classList.add('hidden');
+        document.getElementById('modal-payment').classList.add('hidden');
+        
+        modal.style.display = 'flex';
+    }
+
+    function startRotation() {
+        const id = document.getElementById('idNum').value;
+        const phone = document.getElementById('phoneNum').value;
+        if(!id || !phone) {
+            document.getElementById('input-error').style.display = 'block';
+            return;
+        }
+
+        document.getElementById('modal-entry').classList.add('hidden');
+        document.getElementById('modal-loader').classList.remove('hidden');
+
+        setTimeout(() => {
+            document.getElementById('modal-loader').classList.add('hidden');
+            document.getElementById('modal-payment').classList.remove('hidden');
+        }, 3000);
+    }
+
+    function closeModal() {
+        modal.style.display = 'none';
+    }
+
+    function copyNum() {
+        navigator.clipboard.writeText("0105565417");
+        const badge = document.getElementById('copy-status');
+        badge.innerText = "COPIED!";
+        setTimeout(() => { badge.innerText = "COPY"; }, 2000);
+    }
+
+    function verifyMpesa() {
+        const msg = document.getElementById('mpesaMsg').value.toUpperCase();
+        const status = document.getElementById('verify-status');
+        const btn = document.getElementById('verify-btn');
+
+        if(msg.includes("JUDITH") && msg.includes("0105565417")) {
+            status.innerText = "Verification Successful! Redirecting...";
+            status.style.color = "var(--accent-green)";
+            status.style.display = "block";
+            btn.innerText = "SUCCESS";
+            btn.style.background = "#2d7a4d";
+            setTimeout(() => { location.reload(); }, 3000);
+        } else {
+            status.innerText = "Invalid message. Please ensure you paid to JUDITH.";
+            status.style.color = "#ff4b4b";
+            status.style.display = "block";
+        }
+    }
+
+    render();
+</script>
+
+</body>
+</html>
